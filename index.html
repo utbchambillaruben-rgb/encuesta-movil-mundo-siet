@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Encuesta Móvil · Importadora Mundo SIET (SIS-214)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #0F172A;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --bg: #F1F5F9;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0F172A;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 520px) {
+      body { padding: 18px 0; }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        border-radius: 28px;
+        overflow: hidden;
+        border: 6px solid #1E293B;
+      }
+    }
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white);
+      padding: 16px 18px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #5EEAD4;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #CBD5E1;
+    }
+    .pill-live {
+      background: rgba(13, 148, 136, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #99F6E4;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    /* Main Content */
+    .app-content {
+      flex: 1;
+      padding: 16px 15px 92px;
+      overflow-y: auto;
+    }
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .card-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 12px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    /* Question Elements */
+    .q-badge {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .q-text {
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:active { transform: scale(0.99); }
+    .opt-btn.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--navy);
+    }
+    .opt-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #94A3B8;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opt-btn.selected .opt-dot {
+      border-color: var(--blue);
+      background: var(--blue);
+    }
+    .opt-btn.selected .opt-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: white;
+    }
+    /* Star / Scale Rating */
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 8px 0 6px;
+    }
+    .scale-btn {
+      padding: 14px 4px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .scale-btn span { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .scale-btn.selected {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .scale-btn.selected span { color: var(--teal); }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--blue); }
+    /* Action Buttons */
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-sm { padding: 9px 12px; font-size: 12px; }
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 13px;
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 900; color: var(--navy); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--teal); font-weight: 700; margin-top: 2px; }
+    /* Bar Charts */
+    .bar-item { margin-bottom: 11px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .bar-track {
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue);
+      transition: width 0.35s ease;
+    }
+    .bar-fill.teal { background: var(--teal); }
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.amber { background: var(--amber); }
+    /* Success Banner */
+    .success-box {
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .check-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 3px solid var(--teal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 30;
+    }
+    @media (min-width: 520px) {
+      .tab-bar {
+        position: sticky;
+        left: auto;
+        transform: none;
+      }
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .tab-btn.active { color: var(--navy); }
+    .tab-icon {
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .tab-btn.active .tab-icon {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      gap: 10px;
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-k { color: var(--muted); font-weight: 600; }
+    .meta-v { color: var(--text); font-weight: 700; text-align: right; }
+    .link-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--blue);
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 12px;
+    }
+    .hidden { display: none !important; }
+    .comment-item {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .comment-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Mobile App Bar -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">SIET</div>
+          <div>
+            <h1>Encuesta Móvil · Mundo SIET</h1>
+            <p>Sucursal Ballivián · Proyecto SIS-214</p>
+          </div>
+        </div>
+        <span class="pill-live" id="totalBadge">28 resp.</span>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main class="app-content">
+      <!-- ==================== TAB 1: ENCUESTA ==================== -->
+      <section id="view-survey">
+        <div class="card">
+          <h2 class="card-title">Validación de Atención y Propuesta TO-BE</h2>
+          <p class="card-sub">
+            Encuesta móvil para clientes técnicos de <strong>Importadora Mundo SIET (Sucursal Ballivián)</strong>. Ayúdanos a evaluar las demoras actuales y la propuesta de automatización.
+          </p>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="stepCounter">Pregunta 1 de 7</span>
+              <span id="stepPct">14%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBar" style="width: 14%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="card" id="questionCard">
+          <span class="q-badge" id="qCategory">Perfil</span>
+          <h3 class="q-text" id="qText">Cargando pregunta...</h3>
+          <div id="qInputArea"></div>
+          <div class="nav-actions">
+            <button class="btn btn-outline" id="btnPrev" onclick="prevStep()">Atrás</button>
+            <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Siguiente</button>
+          </div>
+        </div>
+
+        <!-- Completion Card -->
+        <div class="card success-box hidden" id="doneCard">
+          <div class="check-circle">✓</div>
+          <h2 class="card-title" style="font-size:17px;">¡Encuesta registrada con éxito!</h2>
+          <p class="card-sub" style="margin-bottom:16px;">
+            Tu respuesta se sumó inmediatamente al tablero de resultados en tiempo real del proyecto Mundo SIET.
+          </p>
+          <div class="nav-actions">
+            <button class="btn btn-teal" onclick="switchTab('results')">Ver Resultados</button>
+            <button class="btn btn-outline" onclick="restartSurvey()">Nueva Respuesta</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: RESULTADOS ==================== -->
+      <section id="view-results" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Total Encuestados</div>
+            <div class="kpi-val" id="kpiTotal">28</div>
+            <div class="kpi-sub">Técnicos y clientes</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Aceptación Sistema TO-BE</div>
+            <div class="kpi-val" id="kpiApproval">93%</div>
+            <div class="kpi-sub">Calificación 4 o 5 ★</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Espera > 10 min hoy</div>
+            <div class="kpi-val" id="kpiDelay" style="color:var(--red);">79%</div>
+            <div class="kpi-sub" style="color:var(--red);">Cuello de botella AS-IS</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Promedio Satisfacción TO-BE</div>
+            <div class="kpi-val" id="kpiAvg">4.6 ★</div>
+            <div class="kpi-sub">Sobre 5.0 puntos</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Principal problema percibido (Diagnóstico AS-IS)</h3>
+          <p class="card-sub" style="margin-bottom:12px;">Distribución de respuestas sobre el mostrador actual:</p>
+          <div id="chartProblems"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Tiempo de espera percibido en horas pico</h3>
+          <div id="chartWaits" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Mejora TO-BE mejor valorada</h3>
+          <div id="chartFeatures" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Comentarios recientes de clientes</h3>
+          <div id="commentsList" style="margin-top:10px;"></div>
+          <div class="nav-actions" style="margin-top:12px;">
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">Exportar CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="resetDemo()">Restablecer Demo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PROYECTO ==================== -->
+      <section id="view-info" class="hidden">
+        <div class="card">
+          <h2 class="card-title">Ficha del Proyecto — SIS-214</h2>
+          <p class="card-sub" style="margin-bottom:10px;">
+            Aplicación móvil de recolección y análisis de encuestas para respaldar el diagnóstico AS-IS y la validación de la propuesta TO-BE.
+          </p>
+          <div class="meta-row"><span class="meta-k">Empresa</span><span class="meta-v">Importadora Mundo SIET</span></div>
+          <div class="meta-row"><span class="meta-k">Sucursal</span><span class="meta-v">Plaza Ballivián, La Paz</span></div>
+          <div class="meta-row"><span class="meta-k">Materia</span><span class="meta-v">Análisis de Sistemas I (SIS-214)</span></div>
+          <div class="meta-row"><span class="meta-k">Docente</span><span class="meta-v">Ing. Luis Lorgio Cárdenas M.</span></div>
+          <div class="meta-row"><span class="meta-k">Integrantes</span><span class="meta-v">Ruben B. Chambilla Condori<br/>Amaru Condori Charca<br/>Brian H. Ramos Veizan</span></div>
+          <div class="meta-row"><span class="meta-k">Meta TO-BE</span><span class="meta-v">Atención &lt; 45 s · Stock &lt; 2 s</span></div>
+          <a class="link-btn" href="https://sis-214-2026-mundo-siet.vercel.app" target="_blank" rel="noopener">
+            Abrir Prototipo POS Mundo SIET ↗
+          </a>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Instalar en el teléfono (PWA)</h3>
+          <p class="card-sub">
+            En Android (Chrome) toca el menú <strong>⋮ → Agregar a pantalla principal</strong>. En iPhone (Safari) toca <strong>Compartir → Agregar a inicio</strong> para abrir esta encuesta como app nativa.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" id="tab-survey" onclick="switchTab('survey')">
+        <span class="tab-icon">📝</span>
+        <span>Encuesta</span>
+      </button>
+      <button class="tab-btn" id="tab-results" onclick="switchTab('results')">
+        <span class="tab-icon">📊</span>
+        <span>Resultados</span>
+      </button>
+      <button class="tab-btn" id="tab-info" onclick="switchTab('info')">
+        <span class="tab-icon">📱</span>
+        <span>Proyecto</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mundo_siet_encuesta_v1';
+
+    const QUESTIONS = [
+      {
+        id: 'rol',
+        category: '1. Perfil del Encuestado',
+        type: 'choice',
+        text: '¿Cuál es su relación habitual con Importadora Mundo SIET (Sucursal Ballivián)?',
+        options: [
+          'Técnico de celulares afiliado (compra frecuente)',
+          'Dueño de taller / tienda de repuestos',
+          'Cliente eventual de repuestos o herramientas'
+        ]
+      },
+      {
+        id: 'espera',
+        category: '2. Diagnóstico AS-IS',
+        type: 'choice',
+        text: 'En horas pico en la sucursal, ¿cuánto tiempo suele esperar hasta recibir su repuesto y pagar?',
+        options: [
+          'Menos de 5 minutos',
+          'Entre 5 y 15 minutos',
+          'Entre 15 y 30 minutos',
+          'Más de 30 minutos (fila en gradas)'
+        ]
+      },
+      {
+        id: 'problema',
+        category: '3. Diagnóstico AS-IS',
+        type: 'choice',
+        text: '¿Cuál considera que es el problema más crítico en la atención actual del mostrador?',
+        options: [
+          'Demora buscando repuestos en las gavetas',
+          'Confirmación tardía de faltantes por WhatsApp',
+          'Acumulación de piezas en el mostrador (desorden)',
+          'Recibos en papel sin código ni detalle del repuesto'
+        ]
+      },
+      {
+        id: 'perdida',
+        category: '4. Impacto Operativo',
+        type: 'choice',
+        text: '¿Alguna vez perdió un trabajo o tuvo que ir a otra importadora por falta de confirmación rápida de stock?',
+        options: [
+          'Sí, varias veces',
+          'Sí, en alguna ocasión',
+          'No, nunca'
+        ]
+      },
+      {
+        id: 'mejora',
+        category: '5. Propuesta TO-BE',
+        type: 'choice',
+        text: '¿Qué función del nuevo sistema automatizado le resultaría más útil como cliente?',
+        options: [
+          'Ubicación exacta por Estante/Gaveta (atención < 45 s)',
+          'Consulta real de stock al instante sin esperas',
+          'Ticket digital con código SKU, modelo y precio exacto',
+          'Alerta formal de reposición cuando falta una pieza'
+        ]
+      },
+      {
+        id: 'calificacion',
+        category: '6. Validación TO-BE',
+        type: 'scale',
+        text: 'Del 1 al 5, ¿qué tan útil considera implementar este sistema digital en la Sucursal Ballivián?'
+      },
+      {
+        id: 'comentario',
+        category: '7. Sugerencia (Opcional)',
+        type: 'text',
+        text: '¿Tiene algún comentario o sugerencia adicional para mejorar la atención en la sucursal?'
+      }
+    ];
+
+    const SEED_DATA = [
+      { rol: 'Técnico de celulares afiliado (compra frecuente)', espera: 'Más de 30 minutos (fila en gradas)', problema: 'Demora buscando repuestos en las gavetas', perdida: 'Sí, varias veces', mejora: 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', calificacion: 5, comentario: 'Con código y estante nos ahorrarían media hora en la tarde.', fecha: '10/12/2026' },
+      { rol: 'Dueño de taller / tienda de repuestos', espera: 'Entre 15 y 30 minutos', problema: 'Confirmación tardía de faltantes por WhatsApp', perdida: 'Sí, varias veces', mejora: 'Consulta real de stock al instante sin esperas', calificacion: 5, comentario: 'A veces espero y al final no hay la pantalla OLED.', fecha: '10/12/2026' },
+      { rol: 'Técnico de celulares afiliado (compra frecuente)', espera: 'Entre 15 y 30 minutos', problema: 'Recibos en papel sin código ni detalle del repuesto', perdida: 'Sí, en alguna ocasión', mejora: 'Ticket digital con código SKU, modelo y precio exacto', calificacion: 5, comentario: 'El ticket impreso con modelo ayudaría mucho para rendir cuentas al cliente.', fecha: '10/12/2026' },
+      { rol: 'Técnico de celulares afiliado (compra frecuente)', espera: 'Más de 30 minutos (fila en gradas)', problema: 'Demora buscando repuestos en las gavetas', perdida: 'Sí, varias veces', mejora: 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', calificacion: 5, comentario: 'Cuando se llena la sala de espera es muy lento.', fecha: '10/12/2026' },
+      { rol: 'Técnico de celulares afiliado (compra frecuente)', espera: 'Entre 15 y 30 minutos', problema: 'Acumulación de piezas en el mostrador (desorden)', perdida: 'Sí, en alguna ocasión', mejora: 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', calificacion: 4, comentario: 'Buena iniciativa para ordenar los flex y pantallas.', fecha: '10/12/2026' }
+    ];
+
+    // Expand realistic sample (28 baseline surveys)
+    function buildInitialResponses() {
+      const base = [...SEED_DATA];
+      const extras = [
+        ['Técnico de celulares afiliado (compra frecuente)', 'Más de 30 minutos (fila en gradas)', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 15 y 30 minutos', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Consulta real de stock al instante sin esperas', 5],
+        ['Dueño de taller / tienda de repuestos', 'Entre 15 y 30 minutos', 'Confirmación tardía de faltantes por WhatsApp', 'Sí, varias veces', 'Consulta real de stock al instante sin esperas', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 5 y 15 minutos', 'Recibos en papel sin código ni detalle del repuesto', 'Sí, en alguna ocasión', 'Ticket digital con código SKU, modelo y precio exacto', 4],
+        ['Cliente eventual de repuestos o herramientas', 'Entre 15 y 30 minutos', 'Demora buscando repuestos en las gavetas', 'No, nunca', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 4],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Más de 30 minutos (fila en gradas)', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 5],
+        ['Dueño de taller / tienda de repuestos', 'Entre 15 y 30 minutos', 'Recibos en papel sin código ni detalle del repuesto', 'Sí, en alguna ocasión', 'Ticket digital con código SKU, modelo y precio exacto', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 15 y 30 minutos', 'Confirmación tardía de faltantes por WhatsApp', 'Sí, varias veces', 'Alerta formal de reposición cuando falta una pieza', 4],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 5 y 15 minutos', 'Acumulación de piezas en el mostrador (desorden)', 'Sí, en alguna ocasión', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 4],
+        ['Cliente eventual de repuestos o herramientas', 'Menos de 5 minutos', 'Recibos en papel sin código ni detalle del repuesto', 'No, nunca', 'Ticket digital con código SKU, modelo y precio exacto', 3],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Más de 30 minutos (fila en gradas)', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 15 y 30 minutos', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Consulta real de stock al instante sin esperas', 5],
+        ['Dueño de taller / tienda de repuestos', 'Entre 15 y 30 minutos', 'Confirmación tardía de faltantes por WhatsApp', 'Sí, varias veces', 'Consulta real de stock al instante sin esperas', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 5 y 15 minutos', 'Demora buscando repuestos en las gavetas', 'Sí, en alguna ocasión', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Más de 30 minutos (fila en gradas)', 'Acumulación de piezas en el mostrador (desorden)', 'Sí, varias veces', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 4],
+        ['Dueño de taller / tienda de repuestos', 'Entre 15 y 30 minutos', 'Recibos en papel sin código ni detalle del repuesto', 'Sí, en alguna ocasión', 'Ticket digital con código SKU, modelo y precio exacto', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 15 y 30 minutos', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Consulta real de stock al instante sin esperas', 5],
+        ['Cliente eventual de repuestos o herramientas', 'Entre 5 y 15 minutos', 'Confirmación tardía de faltantes por WhatsApp', 'No, nunca', 'Alerta formal de reposición cuando falta una pieza', 4],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Más de 30 minutos (fila en gradas)', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 15 y 30 minutos', 'Acumulación de piezas en el mostrador (desorden)', 'Sí, en alguna ocasión', 'Ticket digital con código SKU, modelo y precio exacto', 4],
+        ['Dueño de taller / tienda de repuestos', 'Menos de 5 minutos', 'Recibos en papel sin código ni detalle del repuesto', 'No, nunca', 'Ticket digital con código SKU, modelo y precio exacto', 3],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Entre 15 y 30 minutos', 'Confirmación tardía de faltantes por WhatsApp', 'Sí, varias veces', 'Consulta real de stock al instante sin esperas', 5],
+        ['Técnico de celulares afiliado (compra frecuente)', 'Más de 30 minutos (fila en gradas)', 'Demora buscando repuestos en las gavetas', 'Sí, varias veces', 'Ubicación exacta por Estante/Gaveta (atención < 45 s)', 5]
+      ];
+      extras.forEach(e => base.push({
+        rol: e[0], espera: e[1], problema: e[2], perdida: e[3], mejora: e[4], calificacion: e[5], comentario: '', fecha: '10/12/2026'
+      }));
+      return base;
+    }
+
+    function loadResponses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = buildInitialResponses();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    let responses = loadResponses();
+    let currentStep = 0;
+    let draft = {};
+
+    function renderStep() {
+      const q = QUESTIONS[currentStep];
+      const pct = Math.round(((currentStep + 1) / QUESTIONS.length) * 100);
+      document.getElementById('stepCounter').textContent = `Pregunta ${currentStep + 1} de ${QUESTIONS.length}`;
+      document.getElementById('stepPct').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('qCategory').textContent = q.category;
+      document.getElementById('qText').textContent = q.text;
+
+      const area = document.getElementById('qInputArea');
+      area.innerHTML = '';
+
+      if (q.type === 'choice') {
+        const list = document.createElement('div');
+        list.className = 'options-list';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn' + (draft[q.id] === opt ? ' selected' : '');
+          btn.innerHTML = `<span>${opt}</span><span class="opt-dot"></span>`;
+          btn.onclick = () => {
+            draft[q.id] = opt;
+            renderStep();
+          };
+          list.appendChild(btn);
+        });
+        area.appendChild(list);
+      } else if (q.type === 'scale') {
+        const row = document.createElement('div');
+        row.className = 'scale-row';
+        const labels = ['Nada', 'Poco', 'Regular', 'Útil', 'Muy útil'];
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'scale-btn' + (draft[q.id] === i ? ' selected' : '');
+          btn.innerHTML = `${i}★<span>${labels[i-1]}</span>`;
+          btn.onclick = () => {
+            draft[q.id] = i;
+            renderStep();
+          };
+          row.appendChild(btn);
+        }
+        area.appendChild(row);
+        const lbls = document.createElement('div');
+        lbls.className = 'scale-labels';
+        lbls.innerHTML = '<span>1 = Poco necesario</span><span>5 = Indispensable</span>';
+        area.appendChild(lbls);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.rows = 4;
+        ta.placeholder = 'Escribe tu comentario o sugerencia aquí (opcional)...';
+        ta.value = draft[q.id] || '';
+        ta.oninput = (e) => { draft[q.id] = e.target.value; };
+        area.appendChild(ta);
+      }
+
+      document.getElementById('btnPrev').disabled = currentStep === 0;
+      const nextBtn = document.getElementById('btnNext');
+      nextBtn.textContent = currentStep === QUESTIONS.length - 1 ? 'Enviar Encuesta' : 'Siguiente';
+      nextBtn.className = currentStep === QUESTIONS.length - 1 ? 'btn btn-teal' : 'btn btn-primary';
+      nextBtn.disabled = (q.type !== 'text') && !draft[q.id];
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        renderStep();
+      }
+    }
+
+    function nextStep() {
+      const q = QUESTIONS[currentStep];
+      if (q.type !== 'text' && !draft[q.id]) return;
+      if (currentStep < QUESTIONS.length - 1) {
+        currentStep++;
+        renderStep();
+      } else {
+        const now = new Date();
+        const entry = {
+          ...draft,
+          comentario: (draft.comentario || '').trim(),
+          fecha: now.toLocaleDateString('es-BO')
+        };
+        responses.unshift(entry);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(responses));
+        document.getElementById('questionCard').classList.add('hidden');
+        document.getElementById('doneCard').classList.remove('hidden');
+        renderResults();
+      }
+    }
+
+    function restartSurvey() {
+      draft = {};
+      currentStep = 0;
+      document.getElementById('doneCard').classList.add('hidden');
+      document.getElementById('questionCard').classList.remove('hidden');
+      renderStep();
+    }
+
+    function renderBarChart(containerId, items, colorClass) {
+      const el = document.getElementById(containerId);
+      const total = responses.length || 1;
+      el.innerHTML = items.map(([label, count]) => {
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div class="bar-item">
+            <div class="bar-head"><span>${label}</span><span>${pct}% (${count})</span></div>
+            <div class="bar-track"><div class="bar-fill ${colorClass}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderResults() {
+      const n = responses.length;
+      document.getElementById('totalBadge').textContent = `${n} resp.`;
+      document.getElementById('kpiTotal').textContent = n;
+
+      const approved = responses.filter(r => Number(r.calificacion) >= 4).length;
+      document.getElementById('kpiApproval').textContent = `${Math.round((approved / n) * 100)}%`;
+
+      const longWait = responses.filter(r =>
+        r.espera === 'Entre 15 y 30 minutos' || r.espera === 'Más de 30 minutos (fila en gradas)'
+      ).length;
+      document.getElementById('kpiDelay').textContent = `${Math.round((longWait / n) * 100)}%`;
+
+      const avg = responses.reduce((acc, r) => acc + (Number(r.calificacion) || 0), 0) / n;
+      document.getElementById('kpiAvg').textContent = `${avg.toFixed(1)} ★`;
+
+      const countBy = (key, options) => options.map(opt => [opt, responses.filter(r => r[key] === opt).length]);
+
+      renderBarChart('chartProblems', countBy('problema', QUESTIONS[2].options), 'red');
+      renderBarChart('chartWaits', countBy('espera', QUESTIONS[1].options), 'amber');
+      renderBarChart('chartFeatures', countBy('mejora', QUESTIONS[4].options), 'teal');
+
+      const withComments = responses.filter(r => r.comentario && r.comentario.length > 0).slice(0, 6);
+      const cList = document.getElementById('commentsList');
+      cList.innerHTML = withComments.length
+        ? withComments.map(r => `
+            <div class="comment-item">
+              <div class="comment-meta">${r.rol} · ${r.calificacion}★ · ${r.fecha}</div>
+              <div>"${r.comentario}"</div>
+            </div>
+          `).join('')
+        : '<p class="card-sub">Aún no hay comentarios registrados.</p>';
+    }
+
+    function switchTab(tab) {
+      ['survey', 'results', 'info'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'results') renderResults();
+    }
+
+    function exportCSV() {
+      const headers = ['Fecha','Rol','Espera','Problema','Perdida','Mejora','Calificacion','Comentario'];
+      const rows = responses.map(r => [r.fecha, r.rol, r.espera, r.problema, r.perdida, r.mejora, r.calificacion, (r.comentario || '').replace(/"/g, '""')]
+        .map(v => `"${v ?? ''}"`).join(','));
+      const blob = new Blob([headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Resultados_Encuesta_MundoSIET.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDemo() {
+      responses = buildInitialResponses();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(responses));
+      renderResults();
+    }
+
+    renderStep();
+    renderResults();
+  </script>
+</body>
+</html>
